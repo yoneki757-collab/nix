@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surat Animasi In & Out</title>
+    <style>
+        :root {
+            --pink-main: #ff85a1;
+            --pink-soft: #ffb3c1;
+            --pink-border: #ff4d6d;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #ffffff;
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .envelope-container {
+            position: relative;
+            width: 300px;
+            height: 200px;
+        }
+
+        /* Bagian Belakang */
+        .envelope-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: var(--pink-main);
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        /* Penutup Atas */
+        .flap {
+            position: absolute;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid var(--pink-main);
+            transform-origin: top;
+            z-index: 4;
+            /* Saat menutup: tunggu surat masuk dulu (delay 0.4s) */
+            transition: transform 0.4s ease-in-out 0.4s, z-index 0.4s 0.4s;
+        }
+
+        /* Isi Surat */
+        .letter {
+            position: absolute;
+            bottom: 5px;
+            left: 15px;
+            width: 270px;
+            height: 180px;
+            background: white;
+            padding: 20px;
+            box-sizing: border-box;
+            border-radius: 5px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            text-align: center;
+            z-index: 2;
+            /* Saat menutup: surat langsung masuk tanpa delay */
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s 0.5s;
+        }
+
+        .letter-border {
+            border: 2px dashed var(--pink-soft);
+            height: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Bagian Depan Amplop */
+        .envelope-front {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid var(--pink-soft);
+            border-right: 150px solid var(--pink-soft);
+            border-top: 100px solid transparent;
+            border-bottom: 100px solid var(--pink-soft);
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            z-index: 3;
+        }
+
+        /* Stampel */
+        .stamp {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 55px;
+            height: 55px;
+            background: white;
+            border-radius: 50%;
+            border: 3px solid var(--pink-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            z-index: 5;
+            transition: all 0.4s ease 0.6s; /* Muncul paling akhir saat tutup */
+        }
+
+        /* --- LOGIKA ANIMASI BUKA --- */
+        .open .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+            /* Saat buka: flap langsung gerak tanpa delay */
+            transition: transform 0.4s ease-in-out, z-index 0.4s;
+        }
+
+        .open .letter {
+            /* Saat buka: tunggu flap buka dulu (delay 0.4s) */
+            transform: translateY(-150px) scale(1.1);
+            z-index: 6;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.4s, z-index 0s 0.4s;
+        }
+
+        .open .stamp {
+            opacity: 0;
+            transform: translateX(-50%) scale(0) rotate(90deg);
+            transition: all 0.2s ease;
+        }
+
+        /* Tombol */
+        .buttons {
+            margin-top: 180px;
+        }
+
+        button {
+            padding: 10px 25px;
+            margin: 0 8px;
+            border: 2px solid var(--pink-main);
+            border-radius: 30px;
+            background: white;
+            color: var(--pink-main);
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: var(--pink-main);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 133, 161, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="envelope-container" id="envelope">
+        <div class="flap"></div>
+        <div class="envelope-wrapper"></div>
+        <div class="envelope-front"></div>
+        
+        <div class="letter">
+            <div class="letter-border">
+                <h3 style="color: var(--pink-border); margin: 0;">Hii NI KETUT DEWINDI SUMAJATI! 🧸</h3>
+                <p style="color: #666; font-size: 13px;">HAPPY VALENTINE YAAAA!</p>
+                <span style="font-size: 25px;">🎀🍭✨</span>
+            </div>
+        </div>
+
+        <div class="stamp">🧸</div>
+    </div>
+
+    <div class="buttons">
+        <button onclick="toggleEnv(true)">BUKA</button>
+        <button onclick="toggleEnv(false)">TUTUP</button>
+    </div>
+
+    <script>
+        function toggleEnv(isOpen) {
+            const envelope = document.getElementById('envelope');
+            if (isOpen) {
+                envelope.classList.add('open');
+            } else {
+                envelope.classList.remove('open');
+            }
+        }
+    </script>
+</body>
+</html>
